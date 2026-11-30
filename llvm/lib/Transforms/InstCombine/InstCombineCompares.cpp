@@ -126,7 +126,7 @@ Instruction *InstCombinerImpl::foldCmpLoadFromIndexedGlobal(
     return nullptr;
 
   // Don't blow up on huge arrays.
-  const uint64_t ArrayElementCount = GlobalLoad->elementCount();
+  const uint64_t ArrayElementCount = GlobalLoad->getElementCount();
   if (ArrayElementCount > CLOpts.maxarray_size)
     return nullptr;
 
@@ -160,7 +160,7 @@ Instruction *InstCombinerImpl::foldCmpLoadFromIndexedGlobal(
 
   // Scan the array and see if one of our patterns matches.
   for (uint64_t i = 0; i < ArrayElementCount; i += 1) {
-    Constant *Elt = GlobalLoad->elementAt(i);
+    Constant *Elt = GlobalLoad->getElementAt(i);
     if (!Elt)
       return nullptr;
 

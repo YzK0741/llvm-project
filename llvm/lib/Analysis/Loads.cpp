@@ -1125,7 +1125,7 @@ std::optional<ConstGlobalLoad> ConstGlobalLoad::fromLoadInst(LoadInst *LI) {
   return ConstGlobalLoad(DL, Expr, ArrayElementCount, GV, EltTy);
 }
 
-Constant *ConstGlobalLoad::elementAt(uint64_t Idx) const {
+Constant *ConstGlobalLoad::getElementAt(uint64_t Idx) const {
   assert(Idx < ElementCount);
   APInt Offset = Expr.Offset + (Expr.Scale * Idx);
   GlobalVariable *GV = cast<GlobalVariable>(Expr.BasePtr);

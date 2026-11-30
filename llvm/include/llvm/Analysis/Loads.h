@@ -242,9 +242,9 @@ LLVM_ABI LinearExpression decomposeLinearExpression(const DataLayout &DL,
 
 /// A helper to analyze a load from a constant global.
 ///
-/// Provides API that allows canonicalizing the indices in generated code to
+/// Provides an API that allows canonicalizing the indices in generated code to
 /// allow comparing indexes with known indices, and to access the global
-/// elements with canonical index values in compile time.
+/// elements with canonical index values at compile time.
 ///
 /// Currently the analysis requires constant offsets to the global to be less
 /// than the stride, so the global is always accessed with 0 as the first valid
@@ -260,7 +260,7 @@ class ConstGlobalLoad {
 
   ConstGlobalLoad(const DataLayout &DL, LinearExpression Expr,
                   uint64_t ArrayElementCount, GlobalVariable *GV, Type *EltTy)
-      : Expr(Expr), ElementCount(ArrayElementCount), EltTy(EltTy) {}
+      : Expr(std::move(Expr)), ElementCount(ArrayElementCount), EltTy(EltTy) {}
 
 public:
   /// Analyze a load instruction to a linear expression that loads from a
@@ -273,10 +273,10 @@ public:
   /// This uses `ConstantFoldLoadFromConst` and returns null under the same
   /// circumstances that `ConstantFoldLoadFromConst` returns null. (e.g. when
   /// the value being loaded cannot be reinterpreted as the load type)
-  LLVM_ABI Constant *elementAt(uint64_t Idx) const;
+  LLVM_ABI Constant *getElementAt(uint64_t Idx) const;
 
   /// Number of elements that can be read from the global.
-  uint64_t elementCount() const { return ElementCount; }
+  uint64_t getElementCount() const { return ElementCount; }
 
   /// Build the canonicalized index that will index the global without
   /// wrapping.
@@ -285,7 +285,7 @@ public:
   /// value as-is.
   ///
   /// Otherwise this shifts and masks the index value as necessary to convert
-  /// it into canonical index.
+  /// it into the canonical index.
   ///
   /// After canonicalization, the index values can be compared against known
   /// index values of global elements.
