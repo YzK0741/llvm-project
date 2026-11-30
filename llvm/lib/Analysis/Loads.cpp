@@ -1147,7 +1147,7 @@ Value *ConstGlobalLoad::buildCanonicalIndex(IRBuilderBase &Builder) const {
   if (Expr.Flags.hasNoUnsignedWrap() || Expr.Flags.hasNoUnsignedSignedWrap() ||
       Shift == 0)
     return Idx;
-  Value *Mask = Constant::getAllOnesValue(Idx->getType());
-  Mask = Builder.CreateLShr(Mask, Shift);
-  return Builder.CreateAnd(Idx, Mask);
+  unsigned BitWidth = Expr.Scale.getBitWidth();
+  APInt Mask = APInt::getLowBitsSet(BitWidth, BitWidth - Shift);
+  return Builder.CreateAnd(Idx, ConstantInt::get(Idx->getType(), Mask));
 }
